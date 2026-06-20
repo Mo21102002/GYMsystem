@@ -1,0 +1,17 @@
+﻿using GYMsystem.Dal.Models;
+
+namespace GYMsystem.Dal.Models
+{
+    public class Plan : BaseEntity
+    {
+        
+        
+        public string Name { get; set; } = null!;
+        public string Description { get; set; } = null!;
+        public int DurationDays { get; set; }
+        public decimal Price { get; set; }
+        public bool IsActive { get; set; }   // soft-delete flag
+        public ICollection<MemberShip> MemberShips { get; set; }
+               = new List<MemberShip>();
+    }
+}
