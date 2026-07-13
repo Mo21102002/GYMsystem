@@ -3,9 +3,11 @@ using GYMsystem.Models;
 using Microsoft.AspNetCore.Mvc;
 using GYMsystem.Bll.Services.Interfaces;
 using GYMsystem.Bll.ViewModels.Home;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GYMsystem.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;

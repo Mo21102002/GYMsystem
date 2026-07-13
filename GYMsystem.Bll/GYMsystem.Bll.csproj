@@ -14,4 +14,8 @@
     <ProjectReference Include="..\GYMsystem.Dal\GYMsystem.Dal.csproj" />
   </ItemGroup>
 
+	<ItemGroup>
+		<FrameworkReference Include="Microsoft.AspNetCore.App" />
+	</ItemGroup>	
+
 </Project>

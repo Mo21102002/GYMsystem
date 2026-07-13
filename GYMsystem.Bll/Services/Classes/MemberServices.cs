@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using GymManagementSystem.BLL.ViewModels.MemberViewModels;
 using GYMsystem.Bll.Common;
+using GYMsystem.Bll.Services.Attachment;
 using GYMsystem.Bll.Services.Interfaces;
 using GYMsystem.Dal;
 using GYMsystem.Dal.Models;
@@ -18,14 +19,17 @@ namespace GYMsystem.Bll.Services.Classes
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IAttachmentSevices _attachmentSevices;
 
         public MemberServices(
              IUnitOfWork unitOfWork,
-            IMapper mapper  
+            IMapper mapper,
+            IAttachmentSevices  attachmentSevices
             ) 
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _attachmentSevices = attachmentSevices;
         }
         public async Task<Resulte> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct)
         {
@@ -62,11 +66,27 @@ namespace GYMsystem.Bll.Services.Classes
             //        note = model.HealthRecordViewModel.Note
             //    }
             //};
+
+            var fileName = await _attachmentSevices.UploadAsync(model.PhotoFile.OpenReadStream(), "MembersPicture", model.PhotoFile.FileName, ct);
+
+            if (string.IsNullOrWhiteSpace(fileName))
+                return Resulte.Fail("Failed To Upload Photo");
+
+
            var member =  _mapper.Map<Member>(model);
+
+            member.Photo = fileName;
 
             _unitOfWork.GetRepository<Member>().Add(member);
            var count = await _unitOfWork.SaveChangesAsync(ct);
-            return count > 0? Resulte.Ok() : Resulte.Fail("Faild To Create Member");
+            if (count > 0)
+                return Resulte.Ok();
+            else
+            {
+                _attachmentSevices.Delete("MembersPicture", fileName);
+                return Resulte.Fail("Failed to create member");
+            }
+
         }
 
         public async Task<Resulte> DeleteMemberAsync(int memberid, CancellationToken ct)

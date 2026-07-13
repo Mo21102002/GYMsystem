@@ -2,10 +2,12 @@
 using GYMsystem.Bll.ViewModels.Plans;
 using GYMsystem.Dal.Models;
 using GYMsystem.Dal.Repositories.Iterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GYMsystem.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     public class PlansController : Controller
     {
         private readonly IPlanServices _planServices;

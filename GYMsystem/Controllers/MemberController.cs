@@ -1,4 +1,5 @@
 ﻿using GymManagementSystem.BLL.ViewModels.MemberViewModels;
+using GYMsystem.Bll.Services.Attachment;
 using GYMsystem.Bll.Services.Interfaces;
 using GYMsystem.Dal.Models;
 using GYMsystem.Dal.Repositories.Classes;
@@ -10,14 +11,26 @@ namespace GYMsystem.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberServices _memberRepository;
-        public MemberController(IMemberServices memberServices)
+        private readonly IAttachmentSevices _attachmentSevices;
+
+        public MemberController(IMemberServices memberServices,IAttachmentSevices attachmentSevices)
         {
 
             _memberRepository = memberServices;
+            _attachmentSevices = attachmentSevices;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id,CancellationToken ct = default)
+        {
+          var member = await  _memberRepository.GetMemberDetailsAsync(id, ct);
+            if(member is null || string.IsNullOrWhiteSpace(member.Photo)) return NotFound();
+           var resulte = _attachmentSevices.GetFileAsync("MembersPicture", member.Photo);
+            if(resulte is null) return NotFound();
+            return File(resulte.Value.stream,resulte.Value.cotecttype);
+        }
 
-
+        [HttpGet]
         public async Task<IActionResult> Index(CancellationToken ct)
         {
 

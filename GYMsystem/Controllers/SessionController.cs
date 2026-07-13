@@ -1,10 +1,12 @@
 ﻿using GYMsystem.Bll.Services.Interfaces;
 using GYMsystem.Bll.ViewModels.Session;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GYMsystem.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     public class SessionController : Controller
     {
         private readonly ISessionServices _sessionServices;
